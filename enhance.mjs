@@ -72,27 +72,34 @@ async function enhance(inputFile, outputDir, suffix) {
   return outFile;
 }
 
+export { parseArgs, collectFiles, enhance, SUPPORTED };
+
 // ── Main ───────────────────────────────────────────────────────
-const { inputs, outputDir, suffix } = parseArgs(process.argv.slice(2));
+const isMain = process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
 
-const files = inputs.flatMap(collectFiles);
+if (isMain) {
+  const { inputs, outputDir, suffix } = parseArgs(process.argv.slice(2));
 
-if (files.length === 0) {
-  console.error("No PNG or JPEG files found.");
-  process.exit(1);
-}
+  const files = inputs.flatMap(collectFiles);
 
-console.log(`Enhancing ${files.length} image(s)...\n`);
-
-let ok = 0;
-for (const file of files) {
-  try {
-    const out = await enhance(file, outputDir, suffix);
-    console.log(`  ✓ ${path.basename(file)} → ${path.basename(out)}`);
-    ok++;
-  } catch (err) {
-    console.error(`  ✗ ${path.basename(file)}: ${err.message}`);
+  if (files.length === 0) {
+    console.error("No PNG or JPEG files found.");
+    process.exit(1);
   }
-}
 
-console.log(`\nDone. ${ok}/${files.length} image(s) enhanced.`);
+  console.log(`Enhancing ${files.length} image(s)...\n`);
+
+  let ok = 0;
+  for (const file of files) {
+    try {
+      const out = await enhance(file, outputDir, suffix);
+      console.log(`  ✓ ${path.basename(file)} → ${path.basename(out)}`);
+      ok++;
+    } catch (err) {
+      console.error(`  ✗ ${path.basename(file)}: ${err.message}`);
+    }
+  }
+
+  console.log(`\nDone. ${ok}/${files.length} image(s) enhanced.`);
+}
